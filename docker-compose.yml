@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shadowops
+      POSTGRES_PASSWORD: shadowops_dev
+      POSTGRES_DB: shadowops
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  mock-nginx-target:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    container_name: shadowops-nginx-target
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/blocked_ips.inc:/etc/nginx/conf.d/blocked_ips.inc
+
+volumes:
+  pg_data:
+  qdrant_data:
